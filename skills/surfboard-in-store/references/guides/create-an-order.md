@@ -14,7 +14,7 @@ generated: true
 
 An order is the starting point for every payment in Surfboard. You create an order against a `terminal$id`, include line items with pricing, and optionally initiate payment in the same call. The API returns an `orderId` and `paymentId` that you use for all subsequent operations.
 
-This guide covers basic order creation, line items, customer details, tax handling, and common control functions.
+This guide covers basic order creation, line items, customer details, payment methods other than card, tax handling, and common control functions.
 
 ## Prerequisites
 
@@ -174,6 +174,93 @@ Include customer, billing, and shipping details when available:
 All customer fields are optional but recommended for invoice payments, fraud prevention, and receipt delivery.
 
 To link the order to a customer in your own system, send your own identifier in `customer.customerId`, for example a GUID such as `3f2504e0-4f89-11d3-9a0c-0305e82c3301`. Surfboard stores it as your external reference and returns it as `customer.customerId`. It is not used to match or merge customers on Surfboard's side.
+
+## Payment Methods Other Than Card
+
+`initiatePaymentsOptions.paymentMethod` decides which method the payment starts with. The order is the same for every method: same line items, same totals, same `orderId` and `paymentId` in the response. You change the value and add whatever that method needs.
+
+A method has to be active for the merchant before a payment can start with it. Card is on by default. The others are switched on per merchant, see [Payment Methods](/developers/guides/payment-methods/).
+
+| Method | `paymentMethod` | What the order needs |
+|--------|-----------------|----------------------|
+| Card | `CARD` | Nothing extra |
+| Swish with QR code | `NSWISH` | Nothing extra |
+| Swish with phone number | `SSWISH` | The customer's phone number |
+| Klarna | `KLARNA` | Customer email, phone and billing address, plus a shipping address for physical goods |
+| B2B invoice | `B2BINV` | An `invoice` block in `paymentMethodParams`. See [B2B Invoices](/developers/guides/b2b-invoices/#step-3-create-the-invoice-order) |
+| Account-to-account | `ACC2ACC` | The bank's BIC in `paymentMethodParams.bic` |
+| Stored card token | `CTOKEN` | The token in `paymentMethodParams.tokenId`. See [Tokens](/developers/guides/tokens/#charging-a-stored-token) |
+
+### Swish
+
+A merchant has one of two Swish setups. `NSWISH` is the default: the customer scans a QR code or approves in the Swish app, and no phone number is needed. `SSWISH` is set up on request and starts the payment from the customer's phone number, so the number has to be on the order. List the merchant's payment methods to see which one is active.
+
+```json
+{
+  "controlFunctions": {
+    "initiatePaymentsOptions": {
+      "paymentMethod": "NSWISH"
+    }
+  }
+}
+```
+
+On a terminal, CheckoutX shows the QR code on the terminal screen, so your POS has nothing to render. The response also carries the code as `qrData` if you want to show it somewhere else. The terminal has to be online.
+
+The customer has about three minutes to approve. If they decline or the time runs out, the payment becomes `PAYMENT_CANCELLED` and the order goes back to `PENDING`, so you can start a new payment on the same `orderId`. A completed Swish payment is reported with `paymentMethod: "NSWISH"` in the order status and in webhooks.
+
+In a checkout you build yourself, the Online SDK starts the same method and hands you the QR code and the app link. See [Swish Payments](/developers/guides/self-hosted-checkout/#swish-payments).
+
+> **Warning:** Swish has no test mode. Swish payments on a test merchant are live transactions and move real money, and Surfboard has to switch Swish on for the test merchant first. See [Testing in the Demo Environment](/developers/guides/payment-methods/#testing-in-the-demo-environment).
+
+To refund a Swish payment, create the refund order with the same `paymentMethod` and include `purchasePaymentId`. See [Refund an Order](/developers/guides/refund-an-order/).
+
+### Klarna
+
+```json
+{
+  "controlFunctions": {
+    "initiatePaymentsOptions": {
+      "paymentMethod": "KLARNA"
+    }
+  }
+}
+```
+
+Klarna needs to know who is buying. Send the customer's email, phone and billing address as shown under [Customer, Billing, and Shipping](#customer-billing-and-shipping), and a shipping address when the goods are physical. Put each VAT rate on its own order line, see [One Item With Several VAT Rates](#one-item-with-several-vat-rates).
+
+Klarna supports delayed and partial capture, so `delayCapture` works the same way as for card.
+
+### Letting the Customer Choose
+
+`paymentMethod` is where the payment starts, not a lock. On the hosted payment page the customer sees every method that is active for the merchant and can pick another one, and on a terminal the customer can switch between the merchant's active methods.
+
+To limit the choice for one order, list the methods you allow in `lockToPaymentMethods`:
+
+```json
+{
+  "controlFunctions": {
+    "initiatePaymentsOptions": { "paymentMethod": "CARD" },
+    "lockToPaymentMethods": ["CARD", "KLARNA"]
+  }
+}
+```
+
+To put a method first on the hosted payment page without removing the others, use the `method` option on the link. See [Customize the Page from the Link](/developers/guides/payment-page/#customize-the-page-from-the-link).
+
+### Switching Method on an Open Order
+
+A cancelled or failed payment leaves the order `PENDING`. Start the next payment on it with any active method:
+
+```json
+POST /payments
+{
+  "orderId": "83a1ba32774149710b",
+  "paymentMethod": "NSWISH"
+}
+```
+
+The same call pays the rest of an order with another method, for example part by card and the remainder by Swish. See [Partial Payments](/developers/guides/partial-payments/).
 
 ## Order Line Level Calculation
 

@@ -104,6 +104,8 @@ POST /merchants/:merchantId/payment-methods
 
 Each activated method returns a `paymentMethodId` you'll need for fetching details or deactivating later.
 
+Once a method is active, you take a payment with it by setting `paymentMethod` on the order. See [Payment Methods Other Than Card](/developers/guides/create-an-order/#payment-methods-other-than-card).
+
 ### Via Partner Portal
 
 1. Log in to the **Partner Portal** > **Merchants** > select the merchant > **Payment Methods**

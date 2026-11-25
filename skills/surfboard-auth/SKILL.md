@@ -2,7 +2,7 @@
 name: surfboard-auth
 description: "Surfboard Payments credentials and authentication: getting Demo API keys from the integration portal, the API-KEY/API-SECRET/MERCHANT-ID header model, client auth tokens for browsers and mobile apps, and where each scheme is and is not allowed. Use when setting up Surfboard credentials, debugging a 401 or 403, or calling the API from client-side code."
 metadata:
-  pack-version: "b6d3ec4e8bf2"
+  pack-version: "fee1bad41541"
 ---
 
 # Surfboard authentication

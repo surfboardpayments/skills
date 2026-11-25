@@ -495,7 +495,7 @@ POST /orders
   "referenceId": "POS-2026-000123",
   "orderLines": [
     {
-      "id": "1",
+      "id": "{{productId}}",
       "externalItemId": "ART-10442",
       "name": "SurfPad Purple Logo",
       "quantity": 2,
@@ -540,6 +540,15 @@ POST /orders
 
 The response returns `orderId` and `paymentId`. Store both against your POS receipt so refunds and receipt lookups can find them later.
 
+A register order is checked against the catalog and the control unit before any payment is taken, so it is stricter than an ordinary order:
+
+- **Every line is a catalog product.** The line `id` is the product or variant ID from the store's catalog in Step 1, and the line `name` matches the catalog name. A line that is not in the catalog, or whose name differs, is rejected.
+- **Every line carries VAT.** Each line and the order total state `VAT` at 0, 6, 12 or 25 percent, and the line amounts add up to the order amount.
+- **Sales and returns stay in separate orders.** One order cannot mix sale lines and return lines.
+- **No adjustments yet.** Discounts and tips as order adjustments are not supported on register orders.
+
+The sale is sent to the control unit first. If the control unit does not accept it, the order fails and no payment is taken, so the POS can simply retry.
+
 Three rules from [Create an Order](/developers/guides/create-an-order/) that matter more on a till than anywhere else:
 
 - **`amount.total` is per unit, not per line.** The line above is two units at 45.00 SEK. `total` stays `4500`; only `totalOrderAmount` carries the `9000`.
@@ -554,6 +563,12 @@ Fields under `controlFunctions.receipt` are printed on the receipt. Besides `cas
 
 A return is an order with negative quantities. Set `purchaseOrderId` on each returned line to the `orderId` of the original sale; the reference marks it as mandatory for a return item. The full flow, including refunding to the original payment, is in [Refund an Order](/developers/guides/refund-an-order/) and [Partial Refund](/developers/guides/partial-refund/).
 
+On a register, the points to get right are:
+
+- **Flag the return for the register too.** The return order carries `controlFunctions.ecrEnabled: true`, gets its own receipt number, and references the original receipt. The original sale must be completed, and its returns together cannot exceed the original amount.
+- **Refund cards with `CARD_NP`.** The money goes back to the card that paid without the customer presenting it. Because the refund never reaches the terminal screen, print the return receipt from your POS with `POST /receipts/{id}/print`, see Step 6.
+- **Online purchases are refunded online.** A sale that was never on the register cannot be returned on it. If a customer brings a webshop purchase to the till, refund it against the online order.
+
 ### Cash sales
 
 Cash is a payment method like any other; a cash sale is still an order on the register, so it lands in the fiscal journal and on the Z-report. The [Partial Payments](/developers/guides/partial-payments/) guide shows a second payment taken with the `CASH` method. Cash movements that are not sales, such as floats and bank drops, are the petty-cash calls in Step 4.
@@ -562,6 +577,15 @@ Cash is a payment method like any other; a cash sale is still an order on the re
 
 Card plus gift card, or card plus cash, are handled with partial payments on the same order. See [Partial Payments](/developers/guides/partial-payments/) and [Gift Cards & Promotions](/developers/guides/gift-cards-promotions/).
 
+### Gift cards from your own system
+
+If your merchants issue gift cards in your system, not Surfboard's, the register still has to see them:
+
+- **Redeeming.** Take the gift card amount with the `PREPAID` payment method, on its own or as one leg of a split payment. It is listed as its own payment type on the X-report and Z-report.
+- **Returning.** Create the return order with `PREPAID` as the payment method, and credit the card in your system.
+- **Selling.** A gift card sold at the till is an ordinary order line at 0 percent VAT. It counts in total sales, and returning an unused card is an ordinary return.
+- **The code.** The gift card code is not on the receipt. Print it as a separate slip on the terminal printer with [ESC/POS](/developers/guides/escpos-printing/), marked so it cannot be taken for a receipt.
+
 ## Step 6: Receipts
 
 Once the payment completes, the receipt options are the same as for any Surfboard payment:
@@ -569,9 +593,21 @@ Once the payment completes, the receipt options are the same as for any Surfboar
 - **Digital receipt link.** `GET /receipts/{id}/link` returns a hosted receipt URL to show as a QR code or send in an SMS.
 - **Email.** `PUT /receipts/{id}/email` sends the receipt to the customer.
 - **Print on the terminal.** `POST /receipts/{id}/print` prints from a Surfboard template on a terminal with a built-in printer or on a FinPrinter. See [Receipt Printing](/developers/guides/receipt-printing/).
-- **Your own layout.** `PUT /receipts/{terminalId}/escpos` prints a receipt you have rendered yourself. See [ESC/POS Printing](/developers/guides/escpos-printing/).
+- **Your own layout.** `PUT /receipts/{terminalId}/escpos` prints something you have rendered yourself. Not for the receipt of a register sale, see below. See [ESC/POS Printing](/developers/guides/escpos-printing/).
 
 All of them are covered in [Receipts](/developers/guides/receipts/).
+
+### Receipts for register sales
+
+The receipt of a register sale has to carry the control unit number, the register name and the receipt number, and the regulations allow one original and one copy. Surfboard produces that receipt and keeps the count, so the paper receipt for a register sale or return is always printed by Surfboard, never rendered by your POS:
+
+- **Two ways to print.** The cashier presses the print button on the terminal, or your POS calls `POST /receipts/{id}/print` with the order's ID. Both go through the same count, so they can be mixed.
+- **Original, copy, then nothing.** The first print is the original. The second is marked as a copy. A third is refused and the terminal shows a message that the receipt has already been printed. Your POS does not track this itself.
+- **No print acknowledgement.** The print call confirms that the request reached the terminal, not that paper came out. Do not treat its response as proof of a printed receipt.
+- **Same terminal.** A receipt prints on the terminal that took the payment. On a terminal with no printer, give the customer the digital receipt.
+- **Digital receipts are valid receipts.** Paperless by default is fine. Showing the receipt link or emailing the receipt does not count as a copy, and the link stays available, so support staff can send it again later. Downloading the receipt as a PDF does count as the copy: if the customer has downloaded it, a later print comes out marked as a copy; if they have only been shown the link, the print is still the original.
+
+ESC/POS remains the right tool for everything that is not the receipt: a gift card slip, a kitchen ticket, a queue number.
 
 > **Already have a certified control unit?** If your existing POS keeps its own control unit and you only use Surfboard for payments and receipts, you can attach that unit's data to the receipt instead of creating a Surfboard register. `POST /receipts/:id` in the [Receipts API](https://developers.surfboardpayments.com/api/receipts) takes `receiptNumber`, `cashRegisterName`, `controlUnitSerial` and `cashierName`. That path is for partners who bring their own fiscal setup; everything else in this guide assumes Surfboard's.
 
@@ -628,19 +664,25 @@ DELETE /merchants/:merchantId/stores/:storeId/cash-register/:cashRegisterId
 
 The build order that gets a first merchant live with the least rework:
 
-1. **Build in demo.** Demo credentials come with your developer account. Create a test merchant and store, register a terminal, and run the full day: create register, open shift, sales, cash movements, close shift, End of Day, fetch the Z-report. Demo terminals run in payment page mode and take test cards only, so exercise the register flow there and the terminal hardware once you have live credentials. See [API Conventions](/developers/guides/api-conventions/) for the environments.
+1. **Build in demo.** Demo credentials come with your developer account. Create a test merchant and store, register a terminal, and run the full day: create register, open shift, sales, cash movements, close shift, End of Day, fetch the Z-report. See [API Conventions](/developers/guides/api-conventions/) for the environments. Three things to know about demo:
+   - The register flow and the receipt cases in certification need a physical Android terminal registered to your test store. Ask your Surfboard contact for a development terminal if you do not have one.
+   - In-store card payments in demo are voided automatically and never settle. The order still completes and still counts on the Z-report, so a receipt that reads "voided" is expected there.
+   - Swish and Klarna are switched on for a test merchant on request. Swish has no test mode and moves real money, so keep the amounts small and refund each payment.
 2. **Wire the catalog sync.** Decide what triggers a product update in your ERP and push it to the catalog on that event. A nightly full sync plus event-driven price changes is the usual shape.
 3. **Put the state check first.** Every register screen in your POS starts with Fetch Cash Registers for the store and Get Cash Register State for the chosen one. It is what keeps a cashier from opening a shift on a register that is already open elsewhere, or calling End of Day twice.
 4. **Make End of Day deliberate.** Confirmation dialog, and a visible note that it cannot be undone. Set the scheduled close time per store so a forgotten End of Day still happens.
 5. **Listen for payment events.** Subscribe to order and payment webhooks so the POS learns the outcome of a payment without polling. See [Webhooks](/developers/guides/webhooks-notifications/).
-6. **Register your POS with the control unit provider.** Before the first production register can be created, Surfboard registers your POS software with the control unit provider. Send your Surfboard contact:
+6. **Register your POS with the control unit provider.** Before the first production register can be created, Surfboard registers your POS software with the control unit provider. Do this before you run the certification cases: a register created before your POS is registered is tied to a test company, and cases run on it have to be run again. Once Surfboard confirms the registration, create a fresh register, check that the company name and address in its record are yours, and certify on that one. Send your Surfboard contact:
    - Company name and organisation number. The company name cannot be changed once the application is submitted, so use the entity that will own the product.
    - A unique cash register software identifier in reverse-domain form, 1 to 64 characters, for example `se.yourcompany`.
    - An application name that includes `SE`, for example `YourPOS SE 1.0.0`. Regulation requires the market code in the name. It is visible on internal dashboards only, not on receipts.
    - A point of contact: name, email and phone number.
-7. **Self-certify.** Surfboard sends a test-case sheet covering the register flow and the payment flow. You run each case and fill in the IDs it asks for, and walk the full flow with Surfboard on a call. Two things are hard requirements from day one: support for every Swedish VAT rate including 12 percent, even if the merchant you start with never uses it, and a receipt for every sale. Paperless is fine: attach the digital receipt link as evidence and note that you do not print. Receipt copies are handled by Surfboard's receipt product, so your POS does not track copy limits or the "KOPIA" marking.
-8. **Go live.** Live credentials and a new base URL are issued after certification. Keep host, key and secret in configuration so the switch is a config change.
-9. **Roll out per merchant.** For each merchant: onboard, create the store, register the terminals, create the store's registers, hand the merchant each register's control-unit details, wait for the Skatteverket declarations, then open the first shift from a terminal.
+7. **Self-certify.** Surfboard sends two test-case sheets: one for the integration as a whole (onboarding, terminal registration, payments, refunds, webhooks, receipts) and one for the cash register. You run each case within the window the sheet gives, fill in the IDs it asks for (order, payment, transaction and receipt number), attach photos of the printed receipts and a link to your POS user guide, and walk the full flow with Surfboard on a call. Print the receipts with the terminal's print button or `POST /receipts/{id}/print`, and run the refund case on the same register that took the sale. Two things are hard requirements from day one: support for every Swedish VAT rate including 12 percent, even if the merchant you start with never uses it, and a receipt for every sale. Paperless is fine: attach the digital receipt link as evidence and note that you do not print. Receipt copies are handled by Surfboard's receipt product, so your POS does not track copy limits or the "KOPIA" marking.
+8. **Sign the declaration.** When the cases pass, Surfboard sends you a *Declaration of Cash Register* form, pre-filled from your integration. Check it, sign it and send it back. Surfboard submits it, and you receive a certificate of compliance with the control unit. Allow about two weeks from passing the cases; the pace is set by the control unit provider and Skatteverket. Surfboard then asks you to report the cash register with Skatteverket and confirm when it is done.
+9. **Go live.** Live credentials and a new base URL are issued after certification. Keep host, key and secret in configuration so the switch is a config change. Nothing carries over from demo: merchants, stores, terminals and registers are created again in production, so make sure the POS holds no register IDs from demo or from before certification. Calls made with them fail. Give Surfboard the IDs of the production terminals before the first sale, so they can confirm each one runs a terminal app version with register support.
+10. **Roll out per merchant.** For each merchant: onboard, create the store, register the terminals, create the store's registers, hand the merchant each register's control-unit details, wait for the Skatteverket declarations, then open the first shift from a terminal.
+
+> **A merchant who has to trade before your certification is done.** Ask your Surfboard contact about running that merchant on Surfboard's own register in the meantime. Surfboard is then the POS on record: the merchant uses CheckoutX in standalone mode and opens shifts, handles cash and runs End of Day on the terminal, not in your POS. Once your POS is certified, you create a new register for the merchant under it.
 
 ## API Quick Reference
 

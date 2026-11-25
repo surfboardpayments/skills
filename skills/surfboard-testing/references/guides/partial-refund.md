@@ -114,7 +114,7 @@ Set `paymentMethod` to either the method the customer originally paid with, or `
 |------------------------|---------------|
 | CARD | `CARD_NP` (recommended) or `CARD` |
 | KLARNA | `KLARNA` |
-| SWISH | `SWISH` |
+| Swish with phone number (`SSWISH`) | `SSWISH` |
 | Other digital methods | Same as original |
 
 For card refunds, the two card methods behave differently:

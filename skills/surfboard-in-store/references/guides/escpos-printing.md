@@ -24,7 +24,7 @@ The opt-in is deliberately small. The work is in the rules the contract enforces
 - A registered [terminal with a built-in printer](/products/?requirements=printer)
 - The terminal's `terminalId`
 
-> **Note:** This contract is for payment terminals with a built-in printer. The [FinPrinter](/products/fins/finprinter/) takes ESC/POS on the same endpoint, but without `codePages`, and can also open a cash drawer. See [ESC/POS on the FinPrinter](/developers/guides/receipt-printing/#escpos-on-the-finprinter) and [Open a cash drawer](/developers/guides/receipt-printing/#open-a-cash-drawer).
+> **Note:** This contract is for payment terminals with a built-in printer. The [FinPrinter](/products/fins/finprinter/) takes ESC/POS on the same endpoint, but without `codePages` and with text encoded in CP865 rather than UTF-8, and can also open a cash drawer. See [ESC/POS on the FinPrinter](/developers/guides/receipt-printing/#escpos-on-the-finprinter) and [Open a cash drawer](/developers/guides/receipt-printing/#open-a-cash-drawer).
 
 ## Opting in
 
@@ -74,6 +74,8 @@ For reference, the Nordic characters most likely to appear on a receipt:
 | `ä` | `C3 A4` | `Ä` | `C3 84` |
 | `å` | `C3 A5` | `Å` | `C3 85` |
 | `ö` | `C3 B6` | `Ö` | `C3 96` |
+
+> **Note:** The UTF-8 rule is for payment terminals. The FinPrinter's default code page is CP865, so `å`, `ä` and `ö` sent to it as UTF-8 come out garbled. Send FinPrinter commands encoded in CP865 instead. See [Text encoding](/developers/guides/receipt-printing/#text-encoding) in the Receipt Printing guide.
 
 If you are migrating from a charset-based integration, translate national characters to their real UTF-8 form rather than relying on the old substitutions -- `{` meaning `ä`, `}` meaning `å`, and so on. Those substitutions depended on a charset command that is no longer accepted.
 

@@ -12,7 +12,7 @@ generated: true
 
 ## Overview
 
-Surfboard prints on two kinds of device: [terminals with a built-in printer](/products/?requirements=printer), such as SurfPrint Pro, and the [FinPrinter](/products/fins/finprinter/), the standalone cloud printer for a counter, a pickup point or a kitchen. There are two ways to get a receipt onto paper, and you pick whichever fits your POS better. Both paths work on both kinds of device. On the FinPrinter, the ESC/POS path is sent without the `codePages` opt-in; see [ESC/POS on the FinPrinter](#escpos-on-the-finprinter).
+Surfboard prints on two kinds of device: [terminals with a built-in printer](/products/?requirements=printer), such as SurfPrint Pro, and the [FinPrinter](/products/fins/finprinter/), the standalone cloud printer for a counter, a pickup point or a kitchen. There are two ways to get a receipt onto paper, and you pick whichever fits your POS better. Both paths work on both kinds of device. On the FinPrinter, the ESC/POS path is sent without the `codePages` opt-in and with text encoded in CP865; see [ESC/POS on the FinPrinter](#escpos-on-the-finprinter).
 
 | | Printing templates | ESC/POS |
 |---|---|---|
@@ -131,7 +131,7 @@ PUT /receipts/{terminalId}/escpos
 
 Note that the path takes a `terminalId`, not a payment or order ID. Nothing ties the job to an order, which is what makes it usable for kitchen slips and pickup tickets.
 
-> **Note:** The ESC/POS contract described here applies to terminals with a built-in printer. It does not apply to the FinPrinter, which takes ESC/POS on the same endpoint without `codePages`. See [ESC/POS on the FinPrinter](#escpos-on-the-finprinter).
+> **Note:** The ESC/POS contract described here applies to terminals with a built-in printer. It does not apply to the FinPrinter, which takes ESC/POS on the same endpoint without `codePages` and with text encoded in CP865. See [ESC/POS on the FinPrinter](#escpos-on-the-finprinter).
 
 **Request body:**
 
@@ -170,6 +170,24 @@ Leave `codePages` out. The `"UTF-8"` opt-in is only for payment terminals with a
 
 As on every ESC/POS job, the decoded stream must start with the ESC byte (`0x1B`), so begin it with `ESC @` (`1B 40`).
 
+### Text encoding
+
+Send the ESC/POS commands for a FinPrinter encoded in CP865, not UTF-8. CP865 is the FinPrinter's default code page and it prints each byte it receives from that code page, so a UTF-8 stream prints two wrong characters for every `å`, `ä` or `ö`: `ö` comes out as `├╢`.
+
+In CP865 each Nordic character is a single byte:
+
+| Lowercase | CP865 byte | Uppercase | CP865 byte |
+|---|---|---|---|
+| `ä` | `84` | `Ä` | `8E` |
+| `å` | `86` | `Å` | `8F` |
+| `ö` | `94` | `Ö` | `99` |
+| `æ` | `91` | `Æ` | `92` |
+| `ø` | `9B` | `Ø` | `9D` |
+
+CP865 is the encoding of the bytes inside `escposCommands`, not a value for the `codePages` field. That field still stays out of the request.
+
+This is the opposite of the payment terminals, where text must be UTF-8. If your POS prints on both, choose the encoding per device: UTF-8 with `"codePages": "UTF-8"` for a terminal with a built-in printer, CP865 without `codePages` for a FinPrinter.
+
 ### Open a cash drawer
 
 The FinPrinter has a drawer port, so a cash drawer at the counter opens from the same API as the receipt:
@@ -199,7 +217,7 @@ import base64
 ESC, GS = 0x1B, 0x1D
 out = bytearray()
 out.extend(bytes([ESC, 0x40]))                    # init
-out.extend("Kvitto\n".encode("utf-8"))
+out.extend("Kvitto\n".encode("cp865"))            # FinPrinter text is CP865
 out.extend(bytes([ESC, 0x64, 0x04]))              # feed past the tear bar
 out.extend(bytes([GS, 0x56, 0x00]))               # cut
 out.extend(bytes([ESC, 0x70, 0x00, 0x19, 0xFA]))  # open the cash drawer: pin 2
@@ -242,6 +260,7 @@ To open the drawer without printing, for a float count or a no-sale, send the tw
 | Receipt prints on the wrong device | `terminalId` omitted, so it defaulted to the terminal that took the payment | Pass the `terminalId` of the printer you want |
 | Template changes do not show | A more specific level overrides yours | Check for a merchant or store template overriding the partner default |
 | `PR_0006` on the ESC/POS path | A command outside the contract, or non-UTF-8 text | The message names the byte offset. See the [ESC/POS Printing](/developers/guides/escpos-printing/) error table |
+| `å`, `ä`, `ö` print as two wrong characters each on a FinPrinter | Text sent as UTF-8 | Encode FinPrinter text as CP865. See [Text encoding](#text-encoding) |
 | Cash drawer does not open, but the receipt prints | Drawer wired to the other pin, cable in the wrong port, drawer-kick bytes missing, or `codePages` sent | Send both pulses (`1B 70 00 19 FA 1B 70 01 19 FA`), use the drawer port, and leave `codePages` out for the FinPrinter. See [Open a cash drawer](#open-a-cash-drawer) |
 
 ## API Quick Reference

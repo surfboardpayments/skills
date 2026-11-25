@@ -113,8 +113,7 @@ Set `paymentMethod` to either the method the customer originally paid with, or `
 |------------------------|---------------|
 | CARD | `CARD_NP` (recommended) or `CARD` |
 | KLARNA | `KLARNA` |
-| SWISH | `SWISH` |
-| NSWISH (Swish online) | `NSWISH`, with `purchasePaymentId` |
+| Swish (`NSWISH`) | `NSWISH`, with `purchasePaymentId` |
 | Other digital methods | Same as original |
 
 For card refunds, the two card methods behave differently:

@@ -1,6 +1,6 @@
 # surfboard-online-checkout: bundled guides
 
-Generated from https://www.surfboardpayments.com/api/ai/guides.json (49 guides, updated 2026-11-17).
+Generated from https://www.surfboardpayments.com/api/ai/guides.json (49 guides, updated 2026-11-20).
 Do not edit these by hand; edit the guide on the marketing site and re-run `npm run skills`.
 
 - [Payment Page](./payment-page.md): Take online payments on a Surfboard-hosted checkout page. Create an online store, verify its domains, create an order against the PaymentPage terminal it comes with, and redirect the customer or send them the link.

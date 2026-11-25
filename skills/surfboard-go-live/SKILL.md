@@ -2,7 +2,7 @@
 name: surfboard-go-live
 description: "Move a Surfboard Payments integration from Demo to Live: certification, production credentials, PCI scope, supported markets and payment methods, settlements and reporting, monitoring, and support escalation. Use when an integration is built and verified in Demo and the user is preparing for real transactions."
 metadata:
-  pack-version: "b6d3ec4e8bf2"
+  pack-version: "fee1bad41541"
 ---
 
 # Going live

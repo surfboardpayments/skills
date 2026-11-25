@@ -74,14 +74,22 @@ Before you start, confirm you have the following:
 | Category | Requirement |
 |----------|-------------|
 | Apple Developer | Active account with the Tap to Pay on iPhone entitlement (development entitlement to build, distribution entitlement to release) |
-| Surfboard credentials | `CONNECTION_BLOB` -- opaque config string provided by Surfboard |
-| Surfboard credentials | `TMS_PUBLIC_KEY` -- retrieved from Developer Portal after registering your SDK app under Console → SDK Apps |
+| Surfboard credentials | `CONNECTION_BLOB` -- opaque config string, sent by Surfboard on request. See [Getting your configuration values](#getting-your-configuration-values) |
+| Surfboard credentials | `TMS_PUBLIC_KEY` -- you issue it yourself by registering your SDK app. See [Getting your configuration values](#getting-your-configuration-values) |
 | Merchant identifiers | `MERCHANT_ID` and `STORE_ID` from your Surfboard merchant onboarding |
 | Auth provider | `providerId` and `providerCertificate` issued by Surfboard for your backend |
 | Backend | A server that calls Surfboard's Client Auth Tokens API (`/api/auth`) and creates orders via the Orders API |
 | iOS device | iPhone running iOS 17.4+ with NFC (required for real payments) |
 | Tooling | Xcode 15+ |
 | Simulator note | Simulator supports SDK init and registration flows, but not real card reads |
+
+### Getting your configuration values
+
+**`TMS_PUBLIC_KEY`.** You issue it yourself. Register your app under [Console > SDK Apps](https://developers.surfboardpayments.com/console/sdk-apps) in the Developer Portal, or in the Tap to Pay step of the [integration portal](https://integrate.surfboardpayments.com/): platform iOS, your **Bundle ID**, and the **version** including the build number (four parts, such as `1.0.0.0`; a three-part version is refused with `TSM_0001`). The answer shows a public key **once**. That is your `TMS_PUBLIC_KEY`: save it straight away. The app version starts in status `VERSION_STORED`, and Surfboard completes the backend configuration for it within 2 to 4 working days. Each new version of your app is registered the same way and gets its own key.
+
+**`CONNECTION_BLOB`.** An opaque string that carries the network configuration for an environment. It is the same for every partner and is not tied to your app, so there is nothing to register for it. You cannot generate it and it is not shown in the Developer Portal: write to [integrations@surfboard.se](mailto:integrations@surfboard.se) and it is sent to you.
+
+**`providerId` and `providerCertificate`** for your backend come from the same address.
 
 ## Apple Developer Setup
 

@@ -33,15 +33,36 @@ Before starting integration, confirm you have the following:
 
 - Registered Surfboard Partner account
 - Active merchant setup with at least one store
-- Surfboard-issued SoftPOS configuration values:
-  - `connectionBlob` -- provided by Surfboard during onboarding
-  - `tmsPublicKey` -- retrieved from the Developer Portal after registering your SDK app under **Console > SDK Apps**
+- SoftPOS configuration values (see [Getting your configuration values](#getting-your-configuration-values)):
+  - `tmsPublicKey` -- you issue it yourself by registering your SDK app
+  - `connectionBlob` -- sent to you by Surfboard on request
+- Maven credentials for the SDK repositories -- requested from Surfboard. Allow about a week
 - Merchant and store identifiers:
   - `merchantId`
   - `storeId`
 - Access to the [Client Auth Token API](https://developers.surfboardpayments.com/references/api/client-auth-token/create-token) for obtaining bearer tokens
 
-> **Tip:** You do not generate `connectionBlob` or `tmsPublicKey` yourself. Surfboard shares them as part of onboarding. If you are missing any values, contact Surfboard integrations support.
+### Getting your configuration values
+
+Three things come from Surfboard, each in its own way. Start the slow one first.
+
+| Value | How you get it | How long |
+|-------|----------------|----------|
+| Maven credentials | Write to [integrations@surfboard.se](mailto:integrations@surfboard.se) | About a week |
+| `connectionBlob` | Write to [integrations@surfboard.se](mailto:integrations@surfboard.se) | Sent on request |
+| `tmsPublicKey` | Register your SDK app yourself | Shown at once |
+
+**Maven credentials.** The SDK is in private Maven repositories, and the two URLs, usernames and passwords for `softpos.properties` are issued per company. Access is set up together with the SDK's supplier and takes about a week, and you may be asked for your company's details. Ask as soon as you have decided on the Android SDK: nothing below builds without them.
+
+**`connectionBlob`.** An opaque string that carries the network configuration for an environment. It is the same for every partner and is not tied to your app, so there is nothing to register for it. You cannot generate it and it is not shown in the Developer Portal: ask for it in the same message as the Maven credentials.
+
+**`tmsPublicKey`.** Register your app under [Console > SDK Apps](https://developers.surfboardpayments.com/console/sdk-apps) in the Developer Portal, or in the Tap to Pay step of the [integration portal](https://integrate.surfboardpayments.com/). You give:
+
+- **Package name** -- the `applicationId` in `app/build.gradle`.
+- **SHA-256 fingerprint** of the app's signing key -- run `./gradlew signingReport`, or read it under App signing in the Play Console.
+- **Version**, including the build number: four parts, such as `1.0.0.0`. A three-part version is refused (`TSM_0001`).
+
+The answer shows a public key **once**. That is your `tmsPublicKey`: save it straight away. The app version starts in status `VERSION_STORED`, and Surfboard completes the backend configuration for it within 2 to 4 working days. Each new version of your app is registered the same way and gets its own key.
 
 ## SDK Setup & Installation
 
@@ -58,6 +79,8 @@ softpos2.mavenurl = MAVEN_URL2
 softpos2.mavenusername = MAVEN_USERNAME2
 softpos2.mavenpassword = MAVEN_PASSWORD2
 ```
+
+The six values come from Surfboard: see [Getting your configuration values](#getting-your-configuration-values). They are credentials, so keep the file out of version control.
 
 Add it to `.gitignore`:
 

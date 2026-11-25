@@ -1,6 +1,6 @@
 # surfboard-onboarding: bundled guides
 
-Generated from https://www.surfboardpayments.com/api/ai/guides.json (49 guides, updated 2026-11-20).
+Generated from https://www.surfboardpayments.com/api/ai/guides.json (49 guides, updated 2026-11-25).
 Do not edit these by hand; edit the guide on the marketing site and re-run `npm run skills`.
 
 - [Merchant Onboarding](./merchant-onboarding.md): Create a merchant application through the Partner API and hand the merchant a prefilled web KYB link. Registry lookup, automatic business classification, people and signing, application status, and store setup.

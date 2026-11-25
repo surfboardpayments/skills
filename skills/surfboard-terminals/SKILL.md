@@ -2,7 +2,7 @@
 name: surfboard-terminals
 description: "Register, configure, and manage Surfboard payment terminals: device registration codes, linking and delinking stores, hierarchical configuration, multi-merchant terminals, ordering and returning hardware, and the Android SoftPOS and Tap to Pay on iPhone SDKs. Use when provisioning devices, changing terminal settings, or integrating a SoftPOS SDK."
 metadata:
-  pack-version: "fee1bad41541"
+  pack-version: "5ff4d000d407"
 ---
 
 # Terminals and devices
@@ -69,6 +69,26 @@ Tap to Pay on iPhone ships as a prebuilt `tap_to_pay_apple.xcframework` and need
 Apple entitlement, which is a request to Apple with its own lead time. Flag that to the
 user early, because it is a schedule risk rather than a code problem. Availability is limited to
 Sweden, Denmark, Finland, Norway, UK, and France.
+
+An SDK build is gated by values that no API returns. Settle them with the user before
+writing code, slowest first:
+
+| Value | Where it comes from | Wait |
+|---|---|---|
+| Maven credentials, Android only | Surfboard sends them on request to integrations@surfboard.se. Issued per company. | About a week |
+| `connectionBlob` | Surfboard sends it on request to integrations@surfboard.se. The same string for every partner, not tied to the app. | On request |
+| `tmsPublicKey` | The user issues it by registering the app: the Tap to Pay step of the integration portal, or Console > SDK Apps in the developer portal. | Shown at once, and only once |
+
+Registering takes the package name or bundle ID, on Android the SHA-256 fingerprint of
+the signing key (`./gradlew signingReport`), and a version with its build number: four
+parts, such as `1.0.0.0`. Three parts are refused with `TSM_0001`. The version starts as
+`VERSION_STORED` and Surfboard completes its backend configuration in 2 to 4 working
+days. Each new version is registered again and gets its own key.
+
+Never invent a `connectionBlob` or go looking for one: it is in no portal and no
+repository, and the example apps carry a placeholder. On Android the Maven wait is the
+schedule risk, as Apple's entitlement is on iOS. Have the user send that request on day
+one, and say plainly that the build is blocked until the credentials arrive.
 
 ## Demo has limits
 

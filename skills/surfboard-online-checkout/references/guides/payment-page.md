@@ -26,7 +26,7 @@ If you want to render the card fields inside your own page instead of sending th
 
 Orders on the Payment Page are **customer-initiated transactions (CIT)**: the customer is present and completes the payment. **Merchant-initiated transactions (MIT)**, such as subscription renewals charged from your backend, can only be processed by a `MerchantInitiated` terminal. See [Server-to-Server API](/developers/guides/server-to-server-api/).
 
-> **Demo environment:** only test cards work in demo. Real cards used in demo are voided automatically after 30 minutes and never settle.
+> **Demo environment:** only [test cards](/developers/guides/test-cards/) work in demo. Real cards used in demo are voided automatically after 30 minutes and never settle.
 
 ## Step 1: Create an Online Store
 
@@ -486,6 +486,7 @@ The [Create Order Error Codes](/developers/guides/create-order-error-codes/) ref
 - [Server-to-Server API](/developers/guides/server-to-server-api/) — charge a stored card with no customer present
 - [Capture a Payment](/developers/guides/capture-a-payment/) — finalize a delayed-capture authorization
 - [Refund an Order](/developers/guides/refund-an-order/) — return funds after settlement
+- [Test Cards](/developers/guides/test-cards/) — approved and declined cards for the demo environment
 
 ## Reference
 

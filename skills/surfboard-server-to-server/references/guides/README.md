@@ -1,6 +1,6 @@
 # surfboard-server-to-server: bundled guides
 
-Generated from https://www.surfboardpayments.com/api/ai/guides.json (49 guides, updated 2026-11-25).
+Generated from https://www.surfboardpayments.com/api/ai/guides.json (50 guides, updated 2026-12-11).
 Do not edit these by hand; edit the guide on the marketing site and re-run `npm run skills`.
 
 - [Server-to-Server API](./server-to-server-api.md): Process online payments entirely from your backend with Merchant Initiated Transactions. Full control over recurring payments, subscriptions, and tokenized card flows.

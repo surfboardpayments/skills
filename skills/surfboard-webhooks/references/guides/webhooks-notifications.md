@@ -90,7 +90,7 @@ This event is triggered when a customer taps their card on the terminal, before 
 | `data.orderId` | string | Unique identifier for the order. |
 | `data.cardId` | string | Tokenized identifier for the customer's card, used to recognize or link the customer to the order. |
 
-> **Note:** The `cardId` is a tokenized representation and should be treated as sensitive data.
+> **Note:** The `cardId` is a tokenized representation and should be treated as sensitive data. It is Surfboard's own card token, not the Payment Account Reference (PAR). A card entered online is recognised on a later tap, and Google Pay online is in nearly all cases, but Apple Pay online is not. See [Customer Identification on Card Tap](/developers/guides/customer-identification/#what-the-token-is).
 
 ### Order Terminal Event
 

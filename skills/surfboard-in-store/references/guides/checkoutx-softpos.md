@@ -27,6 +27,8 @@ Surfboard gives you two routes for in-person payments on iOS and Android. Pick t
 
 Both approaches run on the same Surfboard platform, the difference is only where the payment UI lives.
 
+> **Note:** Embedding the Android SoftPOS SDK means your own app has to be certified (PCI listing and L3 testing with the card schemes), which comes with a certification fee and an annual renewal. See [Certification & Costs](/developers/guides/android-softpos-sdk/#certification--costs). CheckoutX is already certified, so this route has no certification of your own.
+
 ## How It Works
 
 1. **Install CheckoutX** from the App Store (iOS) or Google Play (Android) on the device running your POS app.

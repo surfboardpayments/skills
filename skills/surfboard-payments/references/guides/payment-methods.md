@@ -49,7 +49,7 @@ All of these can be tested in demo. You don't have to wait for production.
 
 | Method | In demo |
 |--------|---------|
-| Card | Works as soon as the checkout does. |
+| Card | Works as soon as the checkout does. Use the [test cards](/developers/guides/test-cards/). |
 | Apple Pay | Works once the store is approved and the domain association file is hosted on the checkout domain. Test in Safari. |
 | Klarna | Activate it for the test merchant yourself, with the [activation request](#activate-payment-methods) or in the Partner Portal, as you would in production. |
 | Swish | Ask Surfboard to set up Swish test credentials for your test merchant. This step is not automated, so activating `swish` on its own is not enough in demo. |

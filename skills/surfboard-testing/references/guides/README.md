@@ -1,6 +1,6 @@
 # surfboard-testing: bundled guides
 
-Generated from https://www.surfboardpayments.com/api/ai/guides.json (49 guides, updated 2026-11-25).
+Generated from https://www.surfboardpayments.com/api/ai/guides.json (50 guides, updated 2026-12-11).
 Do not edit these by hand; edit the guide on the marketing site and re-run `npm run skills`.
 
 - [Payment Lifecycle](./payment-lifecycle.md): Manage the full payment lifecycle from order creation through capture, void, cancel, and refund operations using the Surfboard Payments API.
@@ -10,3 +10,4 @@ Do not edit these by hand; edit the guide on the marketing site and re-run `npm 
 - [Void a Payment](./void-a-payment.md): Reverse a completed payment before settlement. Voiding stops funds from transferring to the merchant's account, avoiding incorrect transactions.
 - [Refund an Order](./refund-an-order.md): Process a full refund by creating a return order with negative quantities. Covers the complete refund flow with API examples and payment method requirements.
 - [Partial Refund](./partial-refund.md): Refund specific items or a reduced amount from a completed order. Process partial returns by creating a return order with only the items to be refunded.
+- [Test Cards](./test-cards.md): Card numbers to use in the demo environment while you build an online checkout: cards that approve, and cards that return a specific decline so you can test how your integration handles it.

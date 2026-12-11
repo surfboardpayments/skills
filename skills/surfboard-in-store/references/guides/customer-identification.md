@@ -93,6 +93,24 @@ The terminal reads the card and Surfboard raises the event. The payment has not 
 
 `cardId` is a tokenized stand-in for the card, stable for that card, and it is the only identity you get. It is not the card number and cannot be turned back into one, but treat it as personal data: it identifies a person across visits, which is the whole point of it.
 
+### What the Token Is
+
+`cardId` is Surfboard's own card token. It is not the Payment Account Reference (PAR). PAR is one of the inputs Surfboard uses to link a customer's cards, and it is what ties an Apple Pay tap to the physical card behind it, but it does not arrive on every transaction and never on an online one.
+
+That decides which cards a later tap can be matched to:
+
+| How the customer first paid | Recognised when they tap at the terminal? |
+|-----------------------------|-------------------------------------------|
+| Tapped the physical card | Yes |
+| Tapped Apple Pay | Yes, and the physical card is recognised too, online or in store |
+| Entered the card online | Yes |
+| Google Pay online | In nearly all cases. A small share will not match, depending on the Google Pay type. |
+| Apple Pay online | No |
+
+Apple Pay online is the one case that does not work, in either direction: a customer who paid with Apple Pay online is not recognised on a later tap, and a customer known from a tap is not recognised when they pay with Apple Pay online. Apple issues a different device account number per channel, and without PAR on the online payment there is nothing to match on. This is a limitation on Apple's side.
+
+If you enrol members through an online checkout, for a ticket or a membership sign-up, turn Apple Pay off on that checkout and keep card entry, plus Google Pay if you want it. Members who would rather not type in a card can be enrolled with a tap at the venue instead.
+
 Acknowledge with `200 OK` inside 10 seconds. A failed delivery is retried twice — after 5 minutes and then 10 — which is far too late for a customer at a till, so do the work on receipt rather than queueing it for later. Deduplicate on `metadata.eventId`.
 
 You can also pull the same card data from the order rather than waiting for the webhook:
@@ -198,6 +216,7 @@ The card token turns anonymous footfall into a recognisable customer, so it dese
 | Symptom | Likely cause |
 |---------|--------------|
 | No webhook on tap | The endpoint is not subscribed to `order.customer.identify`, or the terminal is not an Android terminal. |
+| A customer who signed up online is not recognised on tap | They paid online with Apple Pay, which cannot be matched to a tap. See [What the Token Is](#what-the-token-is). |
 | `PUT /orders/:orderId` returns 404 | The `orderId` is wrong, or the order belongs to another merchant. |
 | Update rejected after a tap | A payment has already been initiated for the order. The window has closed. |
 | `OR_0037` on update | The new `totalOrderAmount` does not reconcile with the line items. |

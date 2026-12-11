@@ -2,7 +2,7 @@
 title: "Self-Hosted Checkout"
 source: https://www.surfboardpayments.com/developers/guides/self-hosted-checkout
 category: online
-tags: [Online, SDK, JavaScript, Self-Hosted, Checkout]
+tags: [Online, SDK, JavaScript, Self-Hosted, Checkout, Google Pay, Apple Pay]
 generated: true
 ---
 
@@ -397,6 +397,25 @@ To set it up:
 3. Choose **Gateway** as the integration type, with `surfboard` as the gateway ID. Upload the screenshots of your checkout flow that Google asks for, and submit for approval.
 4. Once Google approves you for production, set your merchant ID as `onlineInfo.googlePayMerchantId` on the store. The SDK picks it up automatically.
 
+#### After Google approves your integration
+
+Google's approval doesn't switch Google Pay on by itself. The next step is to give Surfboard your Google Pay merchant ID, by setting `onlineInfo.googlePayMerchantId` on the store with [Update Store Details](https://developers.surfboardpayments.com/references/api/stores/update-store-details):
+
+```json
+PUT /partners/:partnerId/merchants/:merchantId/stores/:storeId
+{
+  ...,
+  "onlineInfo": {
+    ...,
+    "googlePayMerchantId": "YOUR_GOOGLE_PAY_MERCHANT_ID"
+  }
+}
+```
+
+There is nothing to change in your checkout code. Once the ID is on the store, the SDK uses it the next time the Google Pay button is mounted.
+
+If you already have the merchant ID when you create the store, you can send it then instead:
+
 ```json
 POST /partners/:partnerId/merchants/:merchantId/stores
 {
@@ -496,6 +515,8 @@ The `branding` data object gives you the merchant's colors, fonts, and logos if 
 
 ## Payment Error Codes
 
+To see how your page handles a declined card, pay with one of the decline cards in [Test Cards](/developers/guides/test-cards/#decline-cards) in the demo environment.
+
 | Code | Message | Category |
 |------|---------|----------|
 | ON_009 | Phone number required for Swish payment | Non Fatal |
@@ -509,6 +530,7 @@ The `branding` data object gives you the merchant's colors, fonts, and logos if 
 
 ## Reference
 
+- [Test Cards](/developers/guides/test-cards/) for approved and declined payments in demo
 - [React Sample App](https://github.com/surfboardpayments/react-next-online-sdk) for a complete working example
 - [Create Order API](https://developers.surfboardpayments.com/api/orders)
 - [Fetch Terminal API](https://developers.surfboardpayments.com/api/terminals)

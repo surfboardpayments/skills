@@ -45,7 +45,6 @@ Then try the API before you write code:
 - **[Playground](https://developers.surfboardpayments.com/playground/)**: run real requests against the demo environment from the browser.
 - **[API reference](https://developers.surfboardpayments.com/references/api/orders/create-order)**: every endpoint and payload. Create Order is the one to read first; the platform is orders-first, and the payment is initiated in the same call.
 - **[Webhook reference](https://developers.surfboardpayments.com/references/webhooks/merchants/application-completed)**: every event you can subscribe to.
-- **Postman collection**: [download it](/files/Surfboard_Payments_API.postman_collection.json) and drop your keys into the environment.
 - **MCP server**: `npx -y @surfboardpayments/surf-mcp` gives your coding agent the whole reference as tools. Setup is on the [MCP page](/developers/mcp/).
 
 Read [API Conventions](/developers/guides/api-conventions/) once. Amounts are integers in the smallest currency unit, currencies are numeric ISO 4217 codes as strings, prices are tax-inclusive, and order endpoints are not merchant-scoped in the path. Each of those catches a first integration at least once.
@@ -59,7 +58,7 @@ You start in the demo environment. Live credentials, and a different base URL, c
 | **Demo** | All hardware terminals, the Terminal Tester app, Mobile Checkout | Live cards can be used. Transactions are voided immediately after payment. |
 | **Live** | All hardware terminals, Mobile Checkout | Live cards. Transactions are settled and paid out. |
 
-For in-store testing, the Terminal Tester app on Android simulates payments with built-in success and failure cards.
+For in-store testing, the Terminal Tester app on Android simulates payments with built-in success and failure cards. For online checkouts, use the [test cards](/developers/guides/test-cards/).
 
 The base URL is issued to your account rather than published, and it changes between demo and live. It comes with the key when you create one in the portal. Keep host, key and secret in configuration:
 

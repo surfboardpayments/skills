@@ -167,7 +167,7 @@ So the loop terminates on an empty `data`, or on having seen `x-total-items` row
 
 | Environment | Terminals | Cards |
 |-------------|-----------|-------|
-| **Demo** | Payment Page and Self-Hosted Checkout | Test cards only |
+| **Demo** | Payment Page and Self-Hosted Checkout | [Test cards](/developers/guides/test-cards/) only |
 | **Live** | All terminal types | Real cards, settled, paid out |
 
 Demo credentials come from the Developer Portal as soon as you sign up. Live credentials are issued separately, after Surfboard certifies the integration, and the base URL changes with them — so keep the host, the key and the secret in configuration rather than in code.

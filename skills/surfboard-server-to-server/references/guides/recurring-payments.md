@@ -182,7 +182,7 @@ Each recurring charge can then use a different amount (up to `maxAmount`) based 
 
 ## Handling Failed Payments
 
-When a recurring charge fails, the order status will show `PAYMENT_FAILED` or `PAYMENT_CANCELLED`. Common reasons include expired cards, insufficient funds, or issuer declines.
+When a recurring charge fails, the order status will show `PAYMENT_FAILED` or `PAYMENT_CANCELLED`. Common reasons include expired cards, insufficient funds, or issuer declines. To test this in demo, use the decline cards in [Test Cards](/developers/guides/test-cards/#decline-cards).
 
 **Retry strategy:**
 

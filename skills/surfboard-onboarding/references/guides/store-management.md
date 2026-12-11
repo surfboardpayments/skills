@@ -250,6 +250,22 @@ All parameters are optional. You can also add `onlineInfo` to convert a physical
 
 If you add `onlineInfo` during an update, the response will include the domain verification keys, and you must complete [domain verification](/developers/guides/online-store-domains/).
 
+### Add a Google Pay Merchant ID
+
+When Google has approved your Google Pay integration for your own website, set your Google Pay merchant ID on the store with the same call. That is the step that gets Google Pay up and running after approval:
+
+```json
+{
+  ...,
+  "onlineInfo": {
+    ...,
+    "googlePayMerchantId": "YOUR_GOOGLE_PAY_MERCHANT_ID"
+  }
+}
+```
+
+See [Google Pay](/developers/guides/self-hosted-checkout/#google-pay) for the full setup, including what to register with Google.
+
 ## Fetch Store Terminals
 
 Retrieve all terminals registered under a specific store. You can optionally filter by terminal type.

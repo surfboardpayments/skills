@@ -18,6 +18,8 @@ The SDK is distributed via Surfboard-hosted Maven repositories and ships as sepa
 
 > **Note:** The canonical reference implementation is the [Android GAP Example App](https://github.com/surfboardpayments/android-gap-example), which demonstrates the full integration flow.
 
+> **Important:** An app that embeds the SDK has to be certified before it can take live payments, and the certification comes with a cost. Read [Certification & Costs](#certification--costs) before you commit to this route.
+
 ## Prerequisites
 
 Before starting integration, confirm you have the following:
@@ -359,6 +361,30 @@ After displaying the receipt, notify the SDK:
 ```kotlin
 softposSDK.sendCompletedEvent(paymentId, true)
 ```
+
+## Certification & Costs
+
+When you embed the SDK, your app becomes the payment application, so it has to be certified before it can take live payments. Surfboard runs the certification together with you and charges a certification fee for it.
+
+The standard certification covers:
+
+| Part | What it is |
+|------|------------|
+| PCI listing | Your app is listed as a PCI-approved SoftPOS solution |
+| Visa L3 testing | End-to-end (Level 3) certification with Visa |
+| Mastercard L3 testing | End-to-end (Level 3) certification with Mastercard |
+
+What to plan for:
+
+- **One-time certification fee.** Covers the PCI listing and L3 testing for Visa and Mastercard.
+- **Additional schemes cost extra.** American Express is certified separately and adds to the fee. Local schemes such as Dankort and BankAxept can also be added, at a higher cost and with a longer lead time.
+- **Annual renewal.** The PCI listing is renewed every year, and the renewal carries an annual fee.
+- **One acquirer.** The certification is tied to a single acquirer.
+- **Lead time.** L3 testing is run once per scheme and takes time, so include certification in your launch plan.
+
+Contact your Surfboard representative for a quote based on the schemes you need.
+
+> **Tip:** If you want SoftPOS on Android without certifying your own app, use [CheckoutX SoftPOS](/developers/guides/checkoutx-softpos/). CheckoutX is already certified, and your app hands off payments to it through an app switch.
 
 ## Production Requirements
 
